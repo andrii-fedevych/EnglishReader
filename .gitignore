@@ -4,3 +4,6 @@ obj/
 riderModule.iml
 /_ReSharper.Caches/
 .DS_Store
+
+# Local test console for AnkiConnect
+EnglishVocabulary.AnkiConnect.TestConsole/

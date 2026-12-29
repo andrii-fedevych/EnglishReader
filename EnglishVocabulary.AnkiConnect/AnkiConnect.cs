@@ -12,7 +12,7 @@ public class AnkiConnect
     public AnkiConnect(HttpClient httpClient)
     {
         _httpClient = httpClient;
-        _httpClient.BaseAddress = new Uri("http://localhost:8765/");
+        _httpClient.BaseAddress = new Uri("http://localhost:8765");
     }
     
     public async Task<T> ConnectAsync<T>(string action, object? @params = null)
@@ -27,7 +27,7 @@ public class AnkiConnect
 
         var content = await response.Content.ReadAsStringAsync();
 
-        var ankiResponse = JsonSerializer.Deserialize<AnkiResponse<T>>(content)!;
+        var ankiResponse = JsonSerializer.Deserialize<AnkiResponse<T>>(content, JsonSerializerOptions.Web);
         
         if (!response.IsSuccessStatusCode || !string.IsNullOrWhiteSpace(ankiResponse.Error))
             throw new Exception($"Failed to connect to AnkiConnect. Error: {ankiResponse.Error}");

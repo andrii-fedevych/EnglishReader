@@ -1,5 +1,6 @@
 ﻿using System.Text;
 using System.Text.Json;
+using EnglishVocabulary.AnkiConnect.Exceptions;
 using EnglishVocabulary.AnkiConnect.Models;
 
 namespace EnglishVocabulary.AnkiConnect;
@@ -30,7 +31,7 @@ public class AnkiConnect
         var ankiResponse = JsonSerializer.Deserialize<AnkiResponse<T>>(content, JsonSerializerOptions.Web);
         
         if (!response.IsSuccessStatusCode || !string.IsNullOrWhiteSpace(ankiResponse.Error))
-            throw new Exception($"Failed to connect to AnkiConnect. Error: {ankiResponse.Error}");
+            throw new FailedAnkiConnectException($"Failed to connect to AnkiConnect. Error: {ankiResponse.Error}");
         
         return ankiResponse.Result;
     }

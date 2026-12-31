@@ -10,5 +10,7 @@ public record VocabularyRequest(
     string EnglishSentences,
     [Required] string UkrainianSentences,
     string Transcription,
-    [Required] bool IsPracticed
+    [Required] bool IsPracticed,
+    // день, коли слово почали вчити в Anki (перше повторення або сьогоднішня нова картка)
+    DateOnly? StudyDate
 );

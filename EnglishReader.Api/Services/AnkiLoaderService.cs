@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Serialization;
@@ -23,8 +24,10 @@ public class AnkiLoaderService : IAnkiLoaderService
         AnkiCardInfo SentencesUkrainian,
         AnkiCardInfo Transcript,
         AnkiCardInfo Audio,
-        [property: JsonIgnore] bool IsPracticed
+        [property: JsonIgnore] bool IsPracticed,
+        [property: JsonIgnore] DateOnly? StudyDate
     );
+    public record AnkiReview(long Id);
     public record AnkiCard(long CardId, long Note, long Due, AnkiField Fields);
     public record AnkiDeckStats([property: JsonPropertyName("new_count")] int NewCount);
 
@@ -59,13 +62,34 @@ public class AnkiLoaderService : IAnkiLoaderService
                 .Select(c => c.CardId));
         }
 
+        // перше повторення кожної картки (id запису в revlog = час у мс) — день, коли слово почали вчити
+        var reviews = await _ankiRepository.AnkiConnectAsync<Dictionary<string, AnkiReview[]>>(
+            "getReviewsOfCards", new { cards = allIds.Distinct().Select(id => id.ToString()) });
+        var firstStudied = reviews
+            .Where(r => r.Value.Length > 0)
+            .ToDictionary(
+                r => long.Parse(r.Key),
+                r => DateOnly.FromDateTime(DateTimeOffset.FromUnixTimeMilliseconds(r.Value.Min(x => x.Id)).LocalDateTime));
+        var today = DateOnly.FromDateTime(DateTime.Now);
+
         // одна нота = дві картки (пряма і зворотна): слово одне,
-        // IsPracticed = true, якщо хоча б одна з його карток сьогодні на повторенні/нова
+        // IsPracticed = true, якщо хоча б одна з його карток сьогодні на повторенні/нова;
+        // StudyDate — найраніше перше повторення, а для ще не вивченої сьогоднішньої нової картки — сьогодні
         return cardInfos
             .GroupBy(c => c.Note)
-            .Select(g => g.First() with
+            .Select(g =>
             {
-                Fields = g.First().Fields with { IsPracticed = g.Any(c => todayIds.Contains(c.CardId)) }
+                var studied = g.Where(c => firstStudied.ContainsKey(c.CardId))
+                    .Select(c => (DateOnly?)firstStudied[c.CardId]).Min();
+                var isToday = g.Any(c => todayIds.Contains(c.CardId));
+                return g.First() with
+                {
+                    Fields = g.First().Fields with
+                    {
+                        IsPracticed = isToday,
+                        StudyDate = studied ?? (isToday ? today : null)
+                    }
+                };
             })
             .ToList();
     }

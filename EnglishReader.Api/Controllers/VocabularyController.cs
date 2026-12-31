@@ -50,8 +50,8 @@ public class VocabularyController : ControllerBase
             EnglishSentences: word.Fields.SentencesEnglish.Value,
             UkrainianSentences: word.Fields.SentencesUkrainian.Value,
             Transcription: word.Fields.Transcript.Value,
-            IsPracticed: word.Fields.IsPracticed
-            
+            IsPracticed: word.Fields.IsPracticed,
+            StudyDate: word.Fields.StudyDate
         )).ToList();
         
         int count = await _service.SyncVocabulary(requests);

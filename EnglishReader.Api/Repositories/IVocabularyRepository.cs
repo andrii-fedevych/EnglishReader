@@ -11,6 +11,7 @@ public interface IVocabularyRepository
     Task<IQueryable<Word>> GetVocabulary();
     Task<bool> WordExistsAsync(string wordText);
     Task AddWordAsync(Word word);
-    Task<int> SetPracticedAsync(string wordText, bool isPracticed);
+    Task<Dictionary<string, Word>> GetWordsByTextAsync();
+    Task SaveChangesAsync();
     Task<Word> GetWordByIdAsync(int id);
 }

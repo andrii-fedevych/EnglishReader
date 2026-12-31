@@ -70,6 +70,9 @@ namespace EnglishReader.Api.Migrations
                         .HasColumnType("bit")
                         .HasDefaultValue(false);
 
+                    b.Property<DateOnly?>("PracticeDate")
+                        .HasColumnType("date");
+
                     b.Property<string>("Transcription")
                         .IsRequired()
                         .HasMaxLength(350)

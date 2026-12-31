@@ -13,5 +13,7 @@ public class Word
     public string Audio { get; set; } = string.Empty;
     public bool IsPracticed { get; set; } = true;
     public DateOnly DateAdded { get; set; } = DateOnly.FromDateTime(DateTime.Now);
+    // день, коли синхронізація з Anki востаннє поставила слово в практику
+    public DateOnly? PracticeDate { get; set; }
     public ICollection<Translate> Translates { get; set; } = new List<Translate>();
 }

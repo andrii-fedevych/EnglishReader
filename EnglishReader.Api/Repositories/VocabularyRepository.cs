@@ -38,11 +38,14 @@ public class VocabularyRepository : IVocabularyRepository
         return await _context.Words.FirstOrDefaultAsync(w => w.Id == id);
     }
 
-    // повертає кількість оновлених записів (0 – слова ще немає в БД)
-    public async Task<int> SetPracticedAsync(string wordText, bool isPracticed)
+    // усі слова (з відстеженням змін) за текстом слова
+    public async Task<Dictionary<string, Word>> GetWordsByTextAsync()
     {
-        return await _context.Words
-            .Where(w => w.WordText == wordText)
-            .ExecuteUpdateAsync(s => s.SetProperty(w => w.IsPracticed, isPracticed));
+        return await _context.Words.ToDictionaryAsync(w => w.WordText);
+    }
+
+    public async Task SaveChangesAsync()
+    {
+        await _context.SaveChangesAsync();
     }
 }

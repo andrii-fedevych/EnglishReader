@@ -52,17 +52,32 @@ public class VocabularyService : IVocabularyService
 
     public async Task<int> SyncVocabulary(List<VocabularyRequest> requests)
     {
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        var existing = await _repository.GetWordsByTextAsync();
         int count = 0;
         foreach (var request in requests)
         {
             var wordText = request.Word.StripHtml();
-            // слово вже є в БД: лише оновлюємо IsPracticed за даними з Anki
-            if (await _repository.SetPracticedAsync(wordText, request.IsPracticed) > 0)
+            if (existing.TryGetValue(wordText, out var word))
+            {
+                // дата додавання = день, коли слово почали вчити в Anki
+                if (request.StudyDate is { } studyDate)
+                    word.DateAdded = studyDate;
+
+                // Anki сьогодні дає це слово: ставимо в практику (раз на день, щоб
+                // повторна синхронізація не повертала вже пройдені сьогодні слова).
+                // Слова з минулих днів, які ще не пройдені, НЕ знімаємо з практики.
+                if (request.IsPracticed && word.PracticeDate != today)
+                {
+                    word.IsPracticed = true;
+                    word.PracticeDate = today;
+                }
                 continue;
-            
+            }
+
             count++;
-            
-            await _repository.AddWordAsync(new Word
+
+            word = new Word
             {
                 WordText = wordText,
                 Translates = request.Translate
@@ -74,10 +89,14 @@ public class VocabularyService : IVocabularyService
                 UkrainianSentences = Truncate(request.UkrainianSentences.StripHtml(), 1500),
                 Transcription = Truncate(request.Transcription.StripHtml(), 350),
                 IsPracticed = request.IsPracticed,
-                DateAdded = DateOnly.FromDateTime(DateTime.Now)
-            });
+                PracticeDate = request.IsPracticed ? today : null,
+                DateAdded = request.StudyDate ?? today
+            };
+            existing[wordText] = word;
+            await _repository.AddWordAsync(word);
         }
 
+        await _repository.SaveChangesAsync();
         return count;
     }
 

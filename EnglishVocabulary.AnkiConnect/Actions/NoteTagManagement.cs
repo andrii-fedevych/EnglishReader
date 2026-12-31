@@ -1,6 +1,3 @@
-using System.Reflection.Metadata;
-using EnglishVocabulary.AnkiConnect.Models;
-
 namespace EnglishVocabulary.AnkiConnect;
 
 public class NoteTagManagement

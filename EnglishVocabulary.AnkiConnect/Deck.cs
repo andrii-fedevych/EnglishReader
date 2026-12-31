@@ -1,12 +1,11 @@
 using EnglishVocabulary.AnkiConnect.Exceptions;
-using EnglishVocabulary.AnkiConnect.Interfaces;
 using EnglishVocabulary.AnkiConnect.Models;
 
 namespace EnglishVocabulary.AnkiConnect;
 
 public record DeckInfo(string Name, long Id);
 
-public class Deck : IInfoNamesAndIds
+public class Deck
 {
     private readonly AnkiConnect _ankiConnect;
 

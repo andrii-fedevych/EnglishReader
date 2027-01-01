@@ -1,4 +1,4 @@
-namespace EnglishReader.Api.Models;
+namespace EnglishVocabulary.Api.Models;
 
 public class Translate
 {

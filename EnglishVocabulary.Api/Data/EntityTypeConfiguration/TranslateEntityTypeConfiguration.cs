@@ -1,9 +1,9 @@
 using System;
-using EnglishReader.Api.Models;
+using EnglishVocabulary.Api.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace EnglishReader.Api.Date.EntityTypeConfiguration;
+namespace EnglishVocabulary.Api.Data.EntityTypeConfiguration;
 
 public class TranslateEntityTypeConfiguration : IEntityTypeConfiguration<Translate>
 {

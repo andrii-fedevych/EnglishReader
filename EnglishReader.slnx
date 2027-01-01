@@ -1,5 +1,5 @@
 <Solution>
-  <Project Path="EnglishReader.Api/EnglishReader.Api.csproj" />
   <Project Path="EnglishVocabulary.AnkiConnect\EnglishVocabulary.AnkiConnect.csproj" />
     <Project Path="EnglishVocabulary.AnkiConnect.TestConsole\EnglishVocabulary.AnkiConnect.TestConsole.csproj" />
+  <Project Path="EnglishVocabulary.Api/EnglishVocabulary.Api.csproj" />
 </Solution>
